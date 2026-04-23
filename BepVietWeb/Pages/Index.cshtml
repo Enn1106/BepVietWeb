@@ -1,0 +1,86 @@
+﻿@page
+@model BepVietWeb.Pages.IndexModel
+
+@{
+    ViewData["Title"] = "Trang Chủ";
+}
+
+<h1 class="mb-4">Thực Đơn Gia Đình</h1>
+
+<div class="row mb-4">
+    <div class="col-12 text-center">
+        <a asp-page="./Index" class="btn btn-outline-primary m-1">Tất cả</a>
+        
+        @foreach (var danhMuc in Model.DanhMucs)
+        {
+            <a asp-page="./Index" asp-route-danhMucId="@danhMuc.Id" class="btn btn-outline-secondary m-1">@danhMuc.TenDanhMuc</a>
+        }
+    </div>
+</div>
+<div class="row">
+    @foreach (var item in Model.MonAn)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <img src="~/images/@item.HinhAnh" alt="@item.TenMon" />
+                
+                    <div class="card-body">
+                        <h5 class="card-title text-primary">@item.TenMon</h5>
+                    
+                        <p class="card-text text-muted">@(item.MoTa?.Length > 100 ? item.MoTa.Substring(0, 100) + "..." : item.MoTa)</p>
+                
+                        <div class="d-flex justify-content-between align-items-center">
+                            <button type="button" class="btn btn-sm btn-outline-info"
+                                    onclick="loadChiTiet(@item.Id)">
+                                Xem chi tiết
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="offcanvas offcanvas-end"
+         tabindex="-1"
+         id="detailPanel"
+         style="width: 500px;">
+
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title">Thông tin chi tiết</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+        </div>
+
+        <div class="offcanvas-body" id="modalContent">
+            <p class="text-center">Chọn món để xem chi tiết</p>
+        </div>
+    </div>
+
+    <script>
+        function loadChiTiet(id) {
+        document.getElementById('modalContent').innerHTML =
+        '<p class="text-center">Đang tải dữ liệu...</p>';
+
+        fetch('/Details?id=' + id)
+        .then(response => response.text())
+        .then(data => {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(data, 'text/html');
+        const content = doc.querySelector('.noi-dung-chi-tiet');
+
+        if (content) {
+        document.getElementById('modalContent').innerHTML = content.innerHTML;
+        } else {
+        document.getElementById('modalContent').innerHTML =
+        '<p class="text-danger">Lỗi load nội dung</p>';
+        }
+
+        //  MỞ PANEL BÊN TRÁI
+        var panel = new bootstrap.Offcanvas(document.getElementById('detailPanel'));
+        panel.show();
+        })
+        .catch(() => {
+        document.getElementById('modalContent').innerHTML =
+        '<p class="text-danger">Có lỗi xảy ra</p>';
+        });
+        }
+        </script>

@@ -1,0 +1,55 @@
+﻿@page
+@model BepVietWeb.Pages.DetailsModel
+@{
+    Layout = null;
+}
+
+<div class="noi-dung-chi-tiet">
+
+    <!-- Ảnh món ăn -->
+    <div class="text-center mb-3">
+        <img src="~/images/@Model.MonAn.HinhAnh"
+             class="img-fluid rounded shadow"
+             style="max-height:250px; object-fit:cover;" />
+    </div>
+
+    <!-- Tên món -->
+    <h3 class="text-center text-primary fw-bold">
+        @Model.MonAn.TenMon
+    </h3>
+
+    <!-- Mô tả -->
+    <p class="text-center text-muted mb-4">
+        @Model.MonAn.MoTa
+    </p>
+
+    <!-- Nguyên liệu -->
+    <div class="mb-4">
+        <h5 class="text-success fw-bold">🥬 Nguyên liệu</h5>
+        <ul class="list-group list-group-flush">
+            @foreach (var nl in Model.MonAn.NguyenLieu.Split(','))
+            {
+                <li class="list-group-item">👉 @nl.Trim()</li>
+            }
+        </ul>
+    </div>
+
+    <!-- Cách làm -->
+    <div>
+        <h5 class="text-danger fw-bold">👨‍🍳 Cách làm</h5>
+
+        @{
+            var steps = Model.MonAn.CachLam.Split("Bước");
+        }
+
+        <div class="timeline">
+            @for (int i = 1; i < steps.Length; i++)
+            {
+                <div class="step mb-3 p-3 border rounded shadow-sm">
+                    <strong>Bước @i:</strong> @steps[i]
+                </div>
+            }
+        </div>
+    </div>
+
+</div>
